@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from .story import Character, Shot, Story
 
-COMMON_NEGATIVE = ["on-screen text", "subtitles", "watermark", "logo", "extra limbs", "deformed faces"]
+COMMON_NEGATIVE = ["on-screen text", "subtitles", "watermark", "logo", "extra limbs", "deformed faces", "double faces", "morphing"]
 
 
 NON_VISUAL_FIELDS = {"personality", "voice", "role", "notes", "backstory"}
@@ -59,7 +59,8 @@ def video_prompt(story: Story, shot: Shot) -> str:
     lines = [f"{story.style}. Smooth, readable motion, high detail."]
     names = ", ".join(c.name for c in _cast(story, shot))
     if names:
-        lines.append(f"Keep {names} identical to the reference image (same colors, proportions, outfit/accessories).")
+        lines.append(f"Keep {names} identical to the reference image (same colors, proportions, outfit/accessories). "
+                     "Each character appears once, with exactly one face.")
     if shot.location:
         lines.append(f"Location: {shot.location}.")
     lines.append(f"Action: {shot.visual}")

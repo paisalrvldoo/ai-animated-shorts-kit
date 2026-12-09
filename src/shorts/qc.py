@@ -120,6 +120,56 @@ def check(path, *, max_seconds: float = 140, sheet: Optional[Path] = None, sheet
                 w.append("very quiet (< -26 LUFS)")
             if rep.true_peak_db is not None and rep.true_peak_db > -0.5:
                 w.append(f"true peak {rep.true_peak_db} dBFS is close to clipping")
+    if info.has_audio:
+        gaps = find_silences(path)
+        if gaps:
+            w.append("silent gaps in audio (>= 0.5 s below -45 dB): " + ", ".join(f"{a:.1f}-{b:.1f}s" for a, b in gaps[:6]))
     if sheet:
         rep.sheet = contact_sheet(path, Path(sheet), count=sheet_count)
     return rep
+
+
+def clip_sheet(path, out, *, every: float = 0.5, cols: int = 8, thumb_w: int = 200, label: bool = True,
+               jump_threshold: float = 0.35) -> tuple[Path, list[float]]:
+    """Contact sheet of ONE generated clip: a frame every `every` seconds, timestamp on each frame.
+
+    Review it for double faces, extra limbs, morphing, camera drift. Also returns timestamps where the
+    picture changes abruptly (scene score > jump_threshold): likely morphs or unwanted cuts.
+    """
+    path, out = Path(path), Path(out)
+    info = probe(path)
+    count = max(1, int(info.duration / every))
+    rows = (count + cols - 1) // cols
+    vf = f"fps=1/{every},scale={thumb_w}:-2"
+    if label:
+        try:
+            from .config import resolve_font
+            font = resolve_font("DejaVuSans-Bold")
+            fe = font.replace("\\", "/").replace(":", "\\:")
+            vf += (f",drawtext=fontfile='{fe}':text='%{{pts\\:hms}}':x=4:y=4:fontsize=16:fontcolor=yellow:"
+                   f"box=1:boxcolor=black@0.6")
+        except Exception:  # missing font: sheet without labels
+            pass
+    vf += f",tile={cols}x{rows}:padding=3:color=black"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vf", vf, "-frames:v", "1", "-q:v", "3", str(out)])
+    jumps = detect_jumps(path, jump_threshold)
+    return out, jumps
+
+
+def detect_jumps(path, threshold: float = 0.35) -> list[float]:
+    proc = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-an",
+                "-vf", f"select='gt(scene,{threshold})',showinfo", "-f", "null", "-"], check=False)
+    return [round(float(m), 2) for m in re.findall(r"pts_time:(\d+(?:\.\d+)?)", proc.stderr)]
+
+
+def find_silences(path, *, noise_db: float = -45.0, min_len: float = 0.5) -> list[tuple[float, float]]:
+    """(start, end) of silent stretches in the audio track."""
+    proc = run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af",
+                f"silencedetect=n={noise_db}dB:d={min_len}", "-f", "null", "-"], check=False)
+    starts = [float(x) for x in re.findall(r"silence_start: (-?\d+(?:\.\d+)?)", proc.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: (-?\d+(?:\.\d+)?)", proc.stderr)]
+    out = []
+    for i, st in enumerate(starts):
+        out.append((max(st, 0.0), ends[i] if i < len(ends) else probe(path).duration))
+    return out

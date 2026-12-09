@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -11,7 +12,9 @@ from .compose import render
 from .config import DEFAULT_PLATFORMS, load_platforms, load_presets
 from .errors import ConfigError, MediaError
 from .media import extract_last_frame
-from .qc import check
+from .edl import edit_yaml, edl_to_edit, export_edl, load_edl
+from .qc import check, clip_sheet
+from . import sfx as sfxmod
 from .story import audio_license_warnings, load_story
 from .storyboard import render_plan, render_plan_json
 
@@ -98,9 +101,61 @@ def cmd_lastframe(args) -> int:
     return 0
 
 
+def cmd_synth(args) -> int:
+    names = sorted(sfxmod.GENERATORS) if args.all else args.names
+    if not names:
+        print("give sfx names or --all. available: " + ", ".join(sorted(sfxmod.GENERATORS)), file=sys.stderr)
+        return 2
+    for name in names:
+        try:
+            path = sfxmod.synth(name, args.out, seed=args.seed)
+        except KeyError as exc:
+            print(exc.args[0], file=sys.stderr)
+            return 2
+        print(f"{path}  license: {sfxmod.SYNTH_LICENSE}")
+    return 0
+
+
+def cmd_sheet(args) -> int:
+    out = Path(args.output) if args.output else Path(args.clip).with_suffix(".sheet.jpg")
+    path, jumps = clip_sheet(args.clip, out, every=args.every, cols=args.cols, thumb_w=args.width,
+                             label=not args.no_labels, jump_threshold=args.jump_threshold)
+    print(f"sheet: {path}")
+    if jumps:
+        print("abrupt picture changes at (s): " + ", ".join(str(j) for j in jumps) + "  <- check for morphing / unwanted cuts")
+    else:
+        print("no abrupt picture changes detected")
+    print("review: double faces, extra limbs, morphing, camera drift, wrong character; reject the clip if any appear")
+    return 0
+
+
+def cmd_edl(args) -> int:
+    story = _load(args)
+    data = export_edl(story)
+    text = json.dumps(data, indent=1)
+    if args.output:
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.output).write_text(text + "\n", encoding="utf-8")
+        print(f"wrote {args.output} ({len(data['cuts'])} cuts, {data['total']}s)")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_edl_import(args) -> int:
+    text = edit_yaml(edl_to_edit(load_edl(args.edl)))
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"wrote {args.output}: paste it into your story.yaml")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 def cmd_licenses(args) -> int:
     story = _load(args)
-    rows = [(s.id, e) for s in story.shots for e in s.sfx] + [("(global)", e) for e in story.tracks]
+    rows = [(s.shot, e) for s in story.segments for e in s.sfx] + [("(global)", e) for e in story.tracks]
+    rows += [(f"amb:{k}", e) for k, e in story.ambience.items()]
     print(f"{'where':10} {'kind':9} {'file':28} {'license':22} source")
     for where, e in rows:
         print(f"{where:10} {e['kind']:9} {e['file'].name:28} {e['license']:22} {e['source']}")
@@ -168,6 +223,33 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("clip")
     s.add_argument("-o", "--output")
     s.set_defaults(fn=cmd_lastframe)
+
+    s = sub.add_parser("synth", help="synthesise original cartoon SFX (slide whistle, whoosh, boing, ...) into a folder")
+    s.add_argument("names", nargs="*")
+    s.add_argument("--all", action="store_true")
+    s.add_argument("--out", default="audio")
+    s.add_argument("--seed", type=int)
+    s.set_defaults(fn=cmd_synth)
+
+    s = sub.add_parser("sheet", help="QC contact sheet of ONE generated clip: a frame every 0.5 s with timestamps")
+    s.add_argument("clip")
+    s.add_argument("-o", "--output")
+    s.add_argument("--every", type=float, default=0.5)
+    s.add_argument("--cols", type=int, default=8)
+    s.add_argument("--width", type=int, default=200)
+    s.add_argument("--jump-threshold", type=float, default=0.35)
+    s.add_argument("--no-labels", action="store_true")
+    s.set_defaults(fn=cmd_sheet)
+
+    s = sub.add_parser("edl", help="export the resolved cut list (with output start times) as JSON")
+    s.add_argument("story")
+    s.add_argument("-o", "--output")
+    s.set_defaults(fn=cmd_edl)
+
+    s = sub.add_parser("edl-import", help="turn an EDL json into an `edit:` block for story.yaml")
+    s.add_argument("edl")
+    s.add_argument("-o", "--output")
+    s.set_defaults(fn=cmd_edl_import)
 
     s = sub.add_parser("licenses", help="list every audio file with its license and source")
     s.add_argument("story")

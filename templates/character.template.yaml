@@ -10,7 +10,7 @@ species: "<what is it? any being or object: cat, robot, dragon, teapot, ...>"   
 size: ""                     # e.g. "knee-high, round body"
 body: ""                     # build, proportions, silhouette
 fur: ""                      # fur / skin / feathers / material and colors
-face: ""                     # eyes, ears, nose, expression
+face: ""                     # start with "exactly one face"; then eyes, ears, nose, expression
 markings: ""                 # unique marks that identify the character
 accessories: ""              # clothing / props that must always appear
 # palette: ""                # add any extra key you need

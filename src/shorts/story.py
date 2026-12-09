@@ -13,6 +13,7 @@ from .errors import ConfigError
 
 CONTINUITY_MODES = ("keyframe", "last_frame_of_prev")
 AUDIO_KINDS = ("sfx", "voice", "ambience", "music", "other")
+CUT = "cut"
 MAX_TEXT_LINES = 2
 NC_HINTS = ("-nc", " nc", "non-commercial", "noncommercial", "non commercial")
 
@@ -29,6 +30,18 @@ class Character:
 
 
 @dataclass
+class Segment:
+    """One piece of the final timeline: a slice [start, end) of a shot's clip."""
+    shot: str
+    clip: Path
+    start: float = 0.0
+    end: Optional[float] = None       # None = until the end of the clip
+    env: str = ""                     # ambience name (audio.ambience.<env>)
+    gain_db: float = 0.0
+    sfx: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
 class AudioItem:
     file: Path
     at: float                    # seconds on the final timeline (already offset for shot-relative items)
@@ -40,6 +53,7 @@ class AudioItem:
     fade_out: float = 0.0
     shot: Optional[str] = None
     rel_at: float = 0.0          # as written in the config (relative to shot for shot items)
+    loop_length: Optional[float] = None   # loop the file and cut to this many seconds (ambience runs)
 
 
 @dataclass
@@ -87,6 +101,11 @@ class Story:
     tracks: list[dict[str, Any]] = field(default_factory=list)   # global-timeline audio items (raw)
     clip_audio_volume: float = 1.0
     loudnorm: bool = False
+    highpass_hz: float = 70.0
+    clip_target_lufs: Optional[float] = None
+    ambience: dict[str, dict[str, Any]] = field(default_factory=dict)
+    segments: list[Segment] = field(default_factory=list)
+    edit_mode: bool = False
 
     @property
     def dir(self) -> Path:
@@ -156,6 +175,9 @@ def _audio_entry(problems: list[str], where: str, e: Any, sdir: Path, check_file
     kind = e.get("kind", default_kind)
     if kind not in AUDIO_KINDS:
         problems.append(f"{where}: kind must be one of {AUDIO_KINDS}")
+    if "volume_db" in e and "volume" not in e:
+        db = _num(problems, f"{where}: volume_db", e["volume_db"], -60, 18)
+        e = {**e, "volume": 10 ** ((db if db is not None else 0.0) / 20)}
     vol = _num(problems, f"{where}: volume", e.get("volume", 1.0), 0, 8)
     at = _num(problems, f"{where}: at", e.get("at", 0.0), 0)
     fi = _num(problems, f"{where}: fade_in", e.get("fade_in", 0.0), 0, 60)
@@ -228,10 +250,15 @@ def parse_story(data: Any, path: Path, *, check_files: bool = True) -> Story:
     _num(problems, "output.end_fade", output["end_fade"], 0, 10)
     if not isinstance(output["compact_variant"], bool):
         problems.append("output.compact_variant must be true or false")
-    transition = deep_merge(DEFAULT_TRANSITION, data.get("transition"))
-    if transition["name"] not in XFADE_NAMES:
-        problems.append(f"transition.name {transition['name']!r} unsupported; choose one of: {', '.join(sorted(XFADE_NAMES))}")
-    _num(problems, "transition.duration", transition["duration"], 0.1, 3.0)
+    edit_raw = data.get("edit")
+    base_tr = {"name": CUT, "duration": 0.0} if edit_raw is not None else DEFAULT_TRANSITION
+    transition = deep_merge(base_tr, data.get("transition"))
+    if transition["name"] == CUT:
+        transition["duration"] = 0.0
+    elif transition["name"] not in XFADE_NAMES:
+        problems.append(f"transition.name {transition['name']!r} unsupported; choose one of: cut, {', '.join(sorted(XFADE_NAMES))}")
+    else:
+        _num(problems, "transition.duration", transition["duration"], 0.1, 3.0)
 
     # ---- characters
     chars: dict[str, Character] = {}
@@ -311,6 +338,39 @@ def parse_story(data: Any, path: Path, *, check_files: bool = True) -> Story:
             seconds=secs, continuity=str(cont), keyframe=(sdir / kf) if kf else None, sfx=sfx,
         ))
 
+    # ---- edit list (hard-cut EDL): pieces of the generated clips, in order
+    segments: list[Segment] = []
+    shot_by_id = {sh.id: sh for sh in shots}
+    if edit_raw is not None:
+        if not isinstance(edit_raw, list) or not edit_raw:
+            problems.append("edit must be a non-empty list of cuts")
+            edit_raw = []
+        for sh in shots:
+            if sh.sfx:
+                problems.append(f"shot {sh.id!r}: with an 'edit' list, put sfx on the edit cuts, not on shots")
+        for i, c in enumerate(edit_raw):
+            where = f"edit[{i}]"
+            if not isinstance(c, dict) or c.get("shot") not in shot_by_id:
+                problems.append(f"{where}: 'shot' must be the id of a declared shot (got {c.get('shot') if isinstance(c, dict) else c!r})")
+                continue
+            a = _num(problems, f"{where}: in", c.get("in", 0.0), 0)
+            b = c.get("out")
+            if b is not None:
+                b = _num(problems, f"{where}: out", b, 0.1)
+            if a is not None and b is not None and b - a < 0.2:
+                problems.append(f"{where}: out must be at least 0.2 s after in")
+            gain = _num(problems, f"{where}: gain_db", c.get("gain_db", 0.0), -40, 40)
+            sfx_c: list[dict] = []
+            for j, e in enumerate(c.get("sfx") or []):
+                norm = _audio_entry(problems, f"{where} sfx[{j}]", e, sdir, check_files, "sfx")
+                if norm:
+                    sfx_c.append(norm)
+            segments.append(Segment(shot=c["shot"], clip=shot_by_id[c["shot"]].clip, start=a or 0.0, end=b,
+                                    env=str(c.get("env", "") or ""), gain_db=gain or 0.0, sfx=sfx_c))
+    else:
+        for sh in shots:
+            segments.append(Segment(shot=sh.id, clip=sh.clip, start=0.0, end=sh.seconds, sfx=sh.sfx))
+
     # ---- audio
     audio = data.get("audio") or {}
     if not isinstance(audio, dict):
@@ -341,6 +401,22 @@ def parse_story(data: Any, path: Path, *, check_files: bool = True) -> Story:
     loudnorm = audio.get("loudnorm", False)
     if not isinstance(loudnorm, bool):
         problems.append("audio.loudnorm must be true or false")
+    hp = _num(problems, "audio.highpass_hz", audio.get("highpass_hz", 70), 0, 400)
+    ctl = audio.get("clip_target_lufs")
+    if ctl is not None:
+        ctl = _num(problems, "audio.clip_target_lufs", ctl, -60, 0)
+    ambience: dict[str, dict] = {}
+    amb_raw = audio.get("ambience") or {}
+    if not isinstance(amb_raw, dict):
+        problems.append("audio.ambience must be a mapping of name -> audio entry")
+        amb_raw = {}
+    for name, e in amb_raw.items():
+        norm = _audio_entry(problems, f"audio.ambience.{name}", e, sdir, check_files, "ambience")
+        if norm:
+            ambience[str(name)] = norm
+    for seg in segments:
+        if seg.env and seg.env not in ambience:
+            problems.append(f"edit/shot {seg.shot!r}: env {seg.env!r} is not defined in audio.ambience")
 
     neg = data.get("negative") or []
     if not isinstance(neg, list):
@@ -355,6 +431,8 @@ def parse_story(data: Any, path: Path, *, check_files: bool = True) -> Story:
         characters=chars, top_text=top_text, shots=shots, transition=transition, output=output,
         layout=layout, platform=platform, music=music, tracks=tracks,
         clip_audio_volume=cav if cav is not None else 1.0, loudnorm=bool(loudnorm),
+        highpass_hz=hp if hp is not None else 70.0, clip_target_lufs=ctl, ambience=ambience,
+        segments=segments, edit_mode=edit_raw is not None,
     )
 
 
@@ -365,7 +443,8 @@ def load_story(path, *, check_files: bool = True) -> Story:
 
 def audio_license_warnings(story: Story) -> list[str]:
     warns = []
-    items = [(f"shot {s.id}", e) for s in story.shots for e in s.sfx] + [("track", e) for e in story.tracks]
+    items = [(f"shot {s.shot}", e) for s in story.segments for e in s.sfx] + [("track", e) for e in story.tracks]
+    items += [(f"ambience {k}", e) for k, e in story.ambience.items()]
     if story.music:
         items.append(("music", {"file": story.music.file, "license": story.music.license}))
     for where, e in items:

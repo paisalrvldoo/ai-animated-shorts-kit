@@ -1,0 +1,16 @@
+# Oyen, the grumpy pufferfish. Every prompt repeats these fields word for word.
+id: oyen
+name: Oyen
+species: small round orange pufferfish
+size: about half the length of the shark; almost a perfect sphere when relaxed
+body: warm orange skin, cream belly, short soft rounded spikes (never sharp), tiny flapping fins, small tail
+face: exactly one face, thick dark angry eyebrows, round amber eyes, permanent pout, puffed cheeks
+markings: three small darker orange stripes on the forehead
+accessories: none
+personality: grumpy and possessive but secretly soft; inflates when upset
+voice: indignant squeaks and huffs
+anchors:
+  - warm orange color with a cream belly in every shot
+  - thick angry eyebrows and a pout, even when happy at the very end
+  - spikes stay short and rounded, also when inflated
+negative: [sharp dangerous spikes, realistic fish, two faces, extra eyes, different color]

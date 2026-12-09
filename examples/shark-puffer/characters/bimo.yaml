@@ -1,0 +1,16 @@
+# Bimo, the baby shark. Every prompt repeats these fields word for word (identity anchors).
+id: bimo
+name: Bimo
+species: chubby baby shark
+size: about twice the length of the pufferfish; round soft body, small fins
+body: smooth soft-blue skin, big round white belly, tiny rounded dorsal fin, stubby tail
+face: exactly one face, two large glossy dark eyes with white highlights, a wide innocent smile with only a few small rounded teeth
+markings: none, clean two-tone blue and white
+accessories: none
+personality: sweet, clueless and always smiling, never means any harm
+voice: cute wordless gibberish, giggles and squeaks
+anchors:
+  - soft sky-blue back and white belly in every shot
+  - big glossy eyes, innocent smile, a few tiny round teeth (never sharp or scary)
+  - chubby round proportions, never slim
+negative: [scary shark, sharp teeth, realistic photograph, slim body, extra fins, two faces, different color]

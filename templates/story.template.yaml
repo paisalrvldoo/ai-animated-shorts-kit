@@ -26,14 +26,17 @@ output:
   compact_variant: true      # also write a 720-wide ~2.5 Mbps Main-profile copy (opens everywhere)
   end_fade: 0                # seconds of fade-to-black at the end
 
-transition: { name: fade, duration: 0.6 }     # any ffmpeg xfade name; see docs/pipeline.md
+transition: { name: fade, duration: 0.6 }     # whole-clip crossfades. `cut` or any ffmpeg xfade name; see docs/pipeline.md
+                                              # (ignored in favour of hard cuts when you add an `edit:` list below)
 
 characters: [hero]           # files in ./characters/<id>.yaml
 
 # ---- Audio (optional). EVERY audio file needs `license` and `source`. -----------------------------
 audio:
   clip_audio_volume: 1.0     # volume of the audio that comes inside the generated clips
-  loudnorm: false            # true = normalise the final mix to about -16 LUFS (good for quiet generated clips)
+  loudnorm: false            # true = two-pass normalise of the final mix: -16 LUFS, -1.5 dBTP (good for quiet generated clips)
+  # clip_target_lufs: -20    # bring every cut's own audio to this loudness before mixing
+  # highpass_hz: 70          # remove rumble under this frequency (default 70; 0 = off)
   # music:                   # one looping music bed with fades; ducks under SFX
   #   file: audio/bed.mp3
   #   license: ""            # CC0 / own work / CC-BY 4.0 (+ attribution) ...
@@ -42,6 +45,8 @@ audio:
   #   fade_in: 1.0
   #   fade_out: 1.5
   #   ducking: { enabled: true, under: sfx, threshold: 0.05, ratio: 6, attack: 20, release: 400 }
+  # ambience:                # named loops; a cut/shot picks one with `env:`; runs of the same env share one continuous loop
+  #   uw: { file: audio/ambience_underwater.wav, volume_db: -20, license: "", source: "" }
   # tracks:                  # global-timeline layers (ambience, voice-over); `at` = seconds from video start
   #   - { file: audio/ambience.wav, at: 0, volume: 0.4, kind: ambience, license: "", source: "" }
 
@@ -67,3 +72,11 @@ shots:
     characters: [hero]
     visual: "next beat of the story"
     continuity: last_frame_of_prev
+
+# ---- Hard-cut edit (optional, recommended for funny shorts: ~2 s per cut, alternate action and reaction) --------------
+# When present, the clips are cut into pieces instead of being crossfaded whole. `shot` = a shot id above; `in`/`out` = seconds
+# inside that shot's clip; `env` = an audio.ambience name; `sfx[].at` = seconds from the start of THAT cut (shot-level sfx is not allowed).
+# edit:
+#   - { shot: s01, in: 0.4, out: 2.6, env: uw, sfx: [ { file: audio/boing.wav, at: 0.2, volume_db: -12, license: CC0, source: "own" } ] }
+#   - { shot: s02, in: 1.0, out: 3.0 }
+#   - { shot: s01, in: 3.0, out: 5.0, gain_db: 2 }

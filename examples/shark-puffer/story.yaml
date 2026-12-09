@@ -1,0 +1,321 @@
+# Worked example: "Baby Shark vs Pufferfish" (about 58 s, hard cuts, layered sound). Text only: no media is committed.
+#
+# What this file shows:
+#   * 11 narrative shots (n01-n11) + 4 reaction close-ups (r1-r4), generated as 6 s clips with any video model;
+#   * an `edit:` list that cuts ~2.3 s pieces out of those clips (alternating action / reaction), instead of crossfading whole clips;
+#   * 3 sound layers: ambience per environment, a looping music bed, per-cut SFX placed on the visual hit.
+#
+# Run it:
+#   make_video plan   examples/shark-puffer/story.yaml                 # prompts for all 15 shots
+#   make_video synth  --all --out examples/shark-puffer/audio/synth    # original slide whistle / whoosh / boing / sparkle
+#   (download the CC0 files listed in sources.md into examples/shark-puffer/audio/cc0/)
+#   (generate clips/n01.mp4 ... r4.mp4 + keyframes with your own tools; check each with `make_video sheet`)
+#   make_video render examples/shark-puffer/story.yaml -o out/shark-puffer.mp4
+#   make_video qc     out/shark-puffer.mp4
+
+title: "Baby Shark vs Pufferfish"
+style: "Premium 3D animated feature film look, soft global illumination, subtle subsurface scattering, rich saturated colors, clean readable shapes, shallow depth of field, cute and funny"
+motion_style: "strong squash and stretch, snappy cartoon timing, hold the funny pose for a beat, clear silhouettes, follow-through on fins"
+negative: ["camera shake", "camera drift", "morphing", "double faces", "extra limbs", "text", "captions", "watermark"]
+
+format: { platform: x, mode: letterbox }
+# Original run used no top text. For a text-led variant use two lines, for example:
+# top_text: ["this pufferfish is so grumpy", "but so cute"]
+top_text: []
+
+output: { crf: 20, compact_variant: true, end_fade: 0 }
+# `edit:` below turns the transition into a hard cut automatically.
+
+characters: [bimo, oyen, capit]
+
+audio:
+  clip_audio_volume: 1.0          # audio that came with the generated clips (native model audio, if any)
+  clip_target_lufs: -20           # bring every cut to the same level before mixing
+  highpass_hz: 70                 # remove rumble under 70 Hz (default)
+  loudnorm: true                  # final: two-pass, -16 LUFS integrated, -1.5 dBTP
+  music:
+    file: audio/cc0/music_happy_whistle.mp3
+    license: "CC0 1.0"
+    source: "John Bartmann - Happy Whistle Beatbox Rhythms, https://freemusicarchive.org/music/John_Bartmann/beachy-beatbox-ukulele-music/happy-whistle-beatbox-rhythms/"
+    volume_db: -11
+    fade_in: 0.2
+    fade_out: 1.2
+    ducking: { enabled: true, under: sfx }
+  ambience:                       # named loops; each `edit` cut picks one with `env:`
+    uw:
+      file: audio/cc0/bubbles-loop1-amp.wav
+      volume_db: -20
+      license: "CC0"
+      source: "BMacZero, Bubble Sound Effects, https://opengameart.org/content/bubble-sound-effects"
+    beach:
+      file: audio/cc0/loop_water_02.ogg
+      volume_db: -20
+      license: "CC0"
+      source: "rubberduck, 40 CC0 water / splash / slime SFX, https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+
+# Hard cuts. `in`/`out` are seconds inside the generated clip; `at` in sfx is seconds from the start of the cut.
+edit:
+  - { shot: n01, in: 0.4, out: 2.6, env: uw, sfx: [
+      { file: audio/cc0/plop_01.ogg, at: 0.15, volume_db: -4, kind: sfx, license: "CC0", source: "https://opengameart.org/content/100-cc0-sfx" },   # Bimo pops out of the sand
+      { file: audio/synth/sparkle.wav, at: 1.2, volume_db: -14, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # pearl glint
+    ] }
+  - { shot: r4, in: 0.0, out: 1.8, env: uw, sfx: [
+      { file: audio/synth/boing.wav, at: 0.1, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # eyes widen
+    ] }
+  - { shot: n01, in: 3.0, out: 5.0, env: uw, sfx: [
+      { file: audio/cc0/squeak2.ogg, at: 0.6, volume_db: -10, kind: sfx, license: "CC0", source: "https://opengameart.org/content/squeak-toy-sounds" },   # Oyen's sulky squeak
+    ] }
+  - { shot: r1, in: 0.3, out: 2.6, env: uw, sfx: [
+      { file: audio/cc0/bubbles-single1.wav, at: 0.05, volume_db: -10, kind: sfx, license: "CC0", source: "https://opengameart.org/content/bubble-sound-effects" },   # giggle bubbles
+    ] }
+  - { shot: n02, in: 1.2, out: 3.4, env: uw, sfx: [
+      { file: audio/synth/whoosh.wav, at: 0.25, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # Oyen lunges
+      { file: audio/cc0/spring_04.ogg, at: 1.2, volume_db: -8, kind: sfx, license: "CC0", source: "https://opengameart.org/content/100-cc0-sfx" },   # pearl yanked away
+    ] }
+  - { shot: n02, in: 3.4, out: 6.0, env: uw, sfx: [
+      { file: audio/cc0/spring_07.ogg, at: 0.4, volume_db: -8, kind: sfx, license: "CC0", source: "https://opengameart.org/content/100-cc0-sfx" },   # pearl ping-pong
+      { file: audio/cc0/impactSoft_heavy_000.ogg, at: 1.1, volume_db: -4, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # pearl clutched, Oyen misses
+      { file: audio/synth/boing.wav, at: 1.15, volume_db: -10, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # squash on the hug
+    ] }
+  - { shot: r2, in: 1.2, out: 3.4, env: uw, sfx: [
+      { file: audio/synth/slide_up.wav, at: 0.25, volume_db: -14, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # Oyen's anger rises
+    ] }
+  - { shot: n03, in: 0.2, out: 2.2, env: uw, sfx: [
+      { file: audio/cc0/impactWood_heavy_001.ogg, at: 1.0, volume_db: -8, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # kelp wraps Bimo
+      { file: audio/cc0/squeak1.ogg, at: 1.05, volume_db: -8, kind: sfx, license: "CC0", source: "https://opengameart.org/content/squeak-toy-sounds" },   # Bimo's squeak
+    ] }
+  - { shot: n03, in: 2.4, out: 4.4, env: uw, sfx: [
+      { file: audio/cc0/squeak2.ogg, at: 0.6, volume_db: -8, kind: sfx, license: "CC0", source: "https://opengameart.org/content/squeak-toy-sounds" },   # strain
+      { file: audio/synth/boing.wav, at: 1.2, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # slingshot stretch
+    ] }
+  - { shot: n03, in: 4.4, out: 6.0, env: uw, sfx: [
+      { file: audio/synth/slide_down.wav, at: 0.05, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # snap loose
+      { file: audio/synth/whoosh.wav, at: 0.3, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # Oyen flung away
+    ] }
+  - { shot: n04, in: 0.6, out: 3.2, env: uw, sfx: [
+      { file: audio/cc0/squeak1.ogg, at: 0.1, volume_db: -8, kind: sfx, license: "CC0", source: "https://opengameart.org/content/squeak-toy-sounds" },   # Oyen inflates
+      { file: audio/cc0/impactPunch_medium_000.ogg, at: 1.9, volume_db: -6, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # poke on the ball
+    ] }
+  - { shot: n04, in: 3.4, out: 5.6, env: uw, sfx: [
+      { file: audio/synth/whoosh.wav, at: 0.4, volume_db: -6, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # deflate-spin begins
+      { file: audio/synth/slide_down.wav, at: 0.95, volume_db: -14, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # pffft spin-down
+    ] }
+  - { shot: r3, in: 1.2, out: 3.6, env: uw, sfx: [
+      { file: audio/cc0/bubbles-single2.wav, at: 0.0, volume_db: -12, kind: sfx, license: "CC0", source: "https://opengameart.org/content/bubble-sound-effects" },   # shock beat
+    ] }
+  - { shot: n05, in: 1.6, out: 3.4, env: uw, sfx: [
+      { file: audio/cc0/spring_04.ogg, at: 0.05, volume_db: -6, kind: sfx, license: "CC0", source: "https://opengameart.org/content/100-cc0-sfx" },   # tug of war, rope stretch
+      { file: audio/cc0/spring_07.ogg, at: 1.0, volume_db: -6, kind: sfx, license: "CC0", source: "https://opengameart.org/content/100-cc0-sfx" },   # rope snaps tight
+    ] }
+  - { shot: n05, in: 4.2, out: 6.0, env: uw, sfx: [
+      { file: audio/synth/boing.wav, at: 0.8, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # pearl pops loose
+      { file: audio/cc0/impactSoft_heavy_000.ogg, at: 1.2, volume_db: -4, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # both fall in the sand
+    ] }
+  - { shot: n06, in: 0.6, out: 3.0, env: uw, sfx: [
+      { file: audio/synth/whoosh.wav, at: 0.3, volume_db: -10, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # crab skitters out
+      { file: audio/synth/sparkle.wav, at: 1.6, volume_db: -14, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # pearl in the claw
+    ] }
+  - { shot: n06, in: 3.4, out: 5.6, env: uw, sfx: [
+      { file: audio/synth/slide_up.wav, at: 0.2, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # double take
+    ] }
+  - { shot: n07, in: 0.6, out: 2.8, env: uw, sfx: [
+      { file: audio/synth/whoosh.wav, at: 0.2, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # Bimo dashes
+      { file: audio/cc0/impactPunch_heavy_001.ogg, at: 1.4, volume_db: -4, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # wall impact
+    ] }
+  - { shot: n07, in: 3.6, out: 5.6, env: uw, sfx: [
+      { file: audio/synth/slide_down.wav, at: 0.1, volume_db: -14, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # peel off, slide down
+    ] }
+  - { shot: n08, in: 0.8, out: 2.6, env: uw, sfx: [
+      { file: audio/synth/boing.wav, at: 0.1, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # trampoline bounce
+      { file: audio/synth/boing.wav, at: 0.9, volume_db: -10, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # higher bounce
+    ] }
+  - { shot: n08, in: 2.6, out: 4.4, env: uw, sfx: [
+      { file: audio/synth/boing.wav, at: 0.1, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # bounce
+    ] }
+  - { shot: n09, in: 0.6, out: 3.0, env: uw, sfx: [
+      { file: audio/cc0/plop_02.ogg, at: 0.3, volume_db: -4, kind: sfx, license: "CC0", source: "https://opengameart.org/content/100-cc0-sfx" },   # Oyen lands on Bimo
+      { file: audio/cc0/impactSoft_heavy_000.ogg, at: 0.5, volume_db: -8, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # thud
+      { file: audio/synth/sparkle.wav, at: 0.9, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # stars spin
+    ] }
+  - { shot: n09, in: 3.4, out: 5.6, env: uw, sfx: [
+      { file: audio/synth/slide_down.wav, at: 0.2, volume_db: -14, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # both slump
+    ] }
+  - { shot: n10, in: 0.6, out: 3.4, env: beach, sfx: [
+      { file: audio/cc0/impactWood_heavy_001.ogg, at: 1.2, volume_db: -4, kind: sfx, license: "CC0", source: "https://kenney.nl/assets/impact-sounds" },   # clam clack
+      { file: audio/synth/slide_up.wav, at: 1.25, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # Capit's double take
+    ] }
+  - { shot: n11, in: 0.4, out: 2.8, env: beach, sfx: [
+      { file: audio/synth/sparkle.wav, at: 0.5, volume_db: -10, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # clam opens
+    ] }
+  - { shot: n11, in: 3.0, out: 5.4, env: beach, sfx: [
+      { file: audio/synth/boing.wav, at: 0.9, volume_db: -8, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # Oyen's tiny smile
+    ] }
+  - { shot: r1, in: 3.0, out: 4.8, env: beach, sfx: [
+      { file: audio/synth/sparkle.wav, at: 0.3, volume_db: -12, kind: sfx, license: "CC0 (original work)", source: "make_video synth (procedural, generated locally)" },   # final glint
+    ] }
+
+shots:
+  - id: n01
+    clip: clips/n01.mp4
+    characters: [bimo, oyen]
+    location: "sunlit shallow sandbank under the water, colorful pebbles"
+    visual: "Bimo pops out of the sand holding a shiny pearl and grins at the camera; behind a rock, Oyen peeks out with a sulky pout."
+    camera: "locked static camera, medium shot, no camera movement"
+    lighting: "bright sunlit water, caustic light on the sand"
+    motion: "anticipation: sand bulges; pop: Bimo bursts out and squashes then stretches; he holds the pearl up and beams for a beat; Oyen's eyes narrow"
+    continuity: keyframe
+    keyframe: keyframes/n01.png
+
+  - id: n02
+    clip: clips/n02.mp4
+    characters: [bimo, oyen]
+    location: "colorful coral reef, schools of tiny fish in the far background"
+    visual: "Oyen lunges for the pearl, Bimo yanks it away; the pearl ping-pongs between their fins until Bimo clutches it again."
+    camera: "locked static camera, medium wide shot, no camera movement"
+    lighting: "bright reef light, saturated colors"
+    motion: "Oyen crouches (anticipation), shoots forward (stretch), misses and spins; Bimo's cheeks squash as he hugs the pearl; Oyen's eyebrows twitch"
+    continuity: keyframe
+    keyframe: keyframes/n02.png
+
+  - id: n03
+    clip: clips/n03.mp4
+    characters: [bimo, oyen]
+    location: "swaying green kelp forest, light shafts from above"
+    visual: "Bimo flees through the kelp, gets tangled, stretches like a slingshot and snaps loose."
+    camera: "locked static camera, wide shot, no camera movement"
+    lighting: "green light shafts through the kelp"
+    motion: "Bimo swims fast, kelp wraps around his tail, body stretches long, hold the strain, snaps back with a wobble; Oyen is flung sideways"
+    continuity: keyframe
+    keyframe: keyframes/n03.png
+
+  - id: n04
+    clip: clips/n04.mp4
+    characters: [bimo, oyen]
+    location: "sunken wooden shipwreck, round porthole, soft algae"
+    visual: "Oyen inflates into a round ball with short spikes to cover the pearl; Bimo pokes it gently and Oyen deflates with a spin."
+    camera: "locked static camera, medium shot, no camera movement"
+    lighting: "dim blue light, a bright spot on the porthole"
+    motion: "Oyen sucks in water (anticipation), puffs to double size, eyes bulge, holds still; Bimo pokes with one fin; Oyen deflates and spins like a top"
+    continuity: keyframe
+    keyframe: keyframes/n04.png
+
+  - id: n05
+    clip: clips/n05.mp4
+    characters: [bimo, oyen, capit]
+    location: "open sandy seabed with a small crab hole, a few shells"
+    visual: "A tug of war over a seaweed rope; the pearl slips out and rolls into a crab hole while both fall on their backs."
+    camera: "locked static camera, low angle, no camera movement"
+    lighting: "soft daylight from above"
+    motion: "both pull hard, rope stretches, the pearl pops loose and rolls, both fall back and squash into the sand; a red claw pulls the pearl in"
+    continuity: keyframe
+    keyframe: keyframes/n05.png
+
+  - id: n06
+    clip: clips/n06.mp4
+    characters: [bimo, oyen, capit]
+    location: "red coral cave, warm glow from small glowing anemones"
+    visual: "Capit the crab steps out of the cave with the pearl; Bimo and Oyen gasp at the same moment with bulging eyes."
+    camera: "locked static camera, medium two-shot, no camera movement"
+    lighting: "warm glow from the anemones"
+    motion: "Capit skitters sideways with the pearl and stops (smirk); both heroes freeze, eyes pop out, jaws drop, hold the funny faces"
+    continuity: keyframe
+    keyframe: keyframes/n06.png
+
+  - id: n07
+    clip: clips/n07.mp4
+    characters: [bimo, capit]
+    location: "red coral cave, warm glow from small glowing anemones"
+    visual: "Capit scuttles away; Bimo chases, misjudges the turn and slams into the cave wall, flattening like a pancake, then slides down."
+    camera: "locked static camera, wide shot, no camera movement"
+    lighting: "warm glow from the anemones"
+    motion: "Bimo dashes (stretch), hits the wall (squash flat), holds the pancake pose for a beat, peels off slowly and slides to the floor"
+    continuity: keyframe
+    keyframe: keyframes/n07.png
+
+  - id: n08
+    clip: clips/n08.mp4
+    characters: [oyen]
+    location: "deep blue water with glowing neon jellyfish"
+    visual: "Oyen bounces on a neon jellyfish like a trampoline, higher each time, body stretching and squashing."
+    camera: "locked static camera, wide shot, no camera movement"
+    lighting: "glowing neon blues and violets"
+    motion: "squash on landing, stretch on the rise, Oyen's cheeks flap, the jellyfish wobbles with follow-through"
+    continuity: keyframe
+    keyframe: keyframes/n08.png
+
+  - id: n09
+    clip: clips/n09.mp4
+    characters: [bimo, oyen]
+    location: "deep blue water with glowing neon jellyfish"
+    visual: "Oyen lands on Bimo's head; both become dizzy and little stars spin around their heads."
+    camera: "locked static camera, medium shot, no camera movement"
+    lighting: "glowing neon blues and violets"
+    motion: "Oyen falls (stretch), lands (squash on Bimo's head), both eyes spiral, stars orbit, they wobble and slump"
+    continuity: keyframe
+    keyframe: keyframes/n09.png
+
+  - id: n10
+    clip: clips/n10.mp4
+    characters: [capit]
+    location: "sunlit surface, water line above, giant half-open clam on a rock"
+    visual: "Capit tiptoes to the giant clam, hands over the pearl, and the clam snaps shut with a clack."
+    camera: "locked static camera, medium shot, no camera movement"
+    lighting: "bright sunlight from the surface"
+    motion: "Capit places the pearl and bows; the clam shuts instantly; Capit freezes with one eye stalk bent, then scuttles off"
+    continuity: keyframe
+    keyframe: keyframes/n10.png
+
+  - id: n11
+    clip: clips/n11.mp4
+    characters: [bimo, oyen]
+    location: "shallow beach water at sunset, wet sand, foam"
+    visual: "The clam opens: three pearls inside. Bimo and Oyen share them, and Oyen finally smiles, brows still angry."
+    camera: "locked static camera, medium shot, no camera movement"
+    lighting: "golden sunset light"
+    motion: "clam creaks open with a sparkle, both gasp, each takes a pearl and the third is shared, Oyen's pout turns into a tiny smile"
+    continuity: keyframe
+    keyframe: keyframes/n11.png
+
+  - id: r1
+    clip: clips/r1.mp4
+    characters: [bimo]
+    location: "sunlit shallow sandbank under the water, colorful pebbles"
+    visual: "Close-up of Bimo giggling with wide eyes and a big smile, cheeks bouncing."
+    camera: "locked static close-up, no camera movement"
+    lighting: "bright sunlit water"
+    motion: "hold the expression, tiny secondary movements only"
+    continuity: keyframe
+    keyframe: keyframes/r1.png
+
+  - id: r2
+    clip: clips/r2.mp4
+    characters: [oyen]
+    location: "colorful coral reef, schools of tiny fish in the far background"
+    visual: "Close-up of Oyen furious: cheeks puffed, eyebrows low, a vein-less angry squint, steam bubbles."
+    camera: "locked static close-up, no camera movement"
+    lighting: "bright reef light"
+    motion: "hold the expression, tiny secondary movements only"
+    continuity: keyframe
+    keyframe: keyframes/r2.png
+
+  - id: r3
+    clip: clips/r3.mp4
+    characters: [bimo, oyen]
+    location: "sunken wooden shipwreck, round porthole, soft algae"
+    visual: "Close two-shot: both stare at the camera in shock, mouths open, eyes huge, a held beat of silence."
+    camera: "locked static close two-shot, no camera movement"
+    lighting: "dim blue light"
+    motion: "hold the expression, tiny secondary movements only"
+    continuity: keyframe
+    keyframe: keyframes/r3.png
+
+  - id: r4
+    clip: clips/r4.mp4
+    characters: [bimo]
+    location: "sunlit shallow sandbank under the water, colorful pebbles"
+    visual: "Close-up of Bimo: eyes widen, then a sly grin appears, one eyebrow up."
+    camera: "locked static close-up, no camera movement"
+    lighting: "bright sunlit water"
+    motion: "hold the expression, tiny secondary movements only"
+    continuity: keyframe
+    keyframe: keyframes/r4.png

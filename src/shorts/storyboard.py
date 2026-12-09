@@ -36,7 +36,9 @@ def plan_data(story: Story, *, frames_dir: str = "frames") -> dict:
             entry["start_frame"] = _rel(shot.keyframe, story.dir) if shot.keyframe else None
         shots.append(entry)
         prev = shot
+    edit = [{"shot": g.shot, "in": g.start, "out": g.end, "env": g.env} for g in story.segments] if story.edit_mode else []
     return {
+        "edit": edit, "transition": story.transition["name"],
         "title": story.title, "style": story.style, "platform": story.platform, "mode": story.layout["mode"],
         "canvas": story.layout["canvas"], "top_text": story.top_text,
         "max_seconds": story.output["max_seconds"],
@@ -58,6 +60,8 @@ def render_plan(story: Story, *, frames_dir: str = "frames") -> str:
     ap(f"Format: {d['platform']} / {d['mode']} / {d['canvas']['width']}x{d['canvas']['height']}  |  max {d['max_seconds']}s")
     ap(f"Top text: {' / '.join(d['top_text']) if d['top_text'] else '(none)'}")
     ap(f"Shots: {len(d['shots'])}  |  transition: {story.transition['name']} {story.transition['duration']}s")
+    if d["edit"]:
+        ap(f"Edit: {len(d['edit'])} cuts ({d['transition']}), average {sum((e['out'] or 0) - e['in'] for e in d['edit']) / len(d['edit']):.1f}s per cut")
     ap("")
     ap("## Characters (paste into every prompt / use as reference sheet prompt)")
     for cid, desc in d["characters"].items():

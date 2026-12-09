@@ -18,12 +18,12 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 SKILL.md  AGENTS.md  README.md  LICENSE  THIRD_PARTY_NOTICES.md
 templates/   story.template.yaml, character.template.yaml (commented placeholders)
 config/      platforms.yaml (x, tiktok, reels, shorts), top_text_presets.yaml
-examples/    manul-chick/ (text-only config; clips are gitignored)
+examples/    shark-puffer/ (full worked example: characters, shots, edit list, sound cues), manul-chick/ (small config); text only
 stories/     your stories (gitignored except .gitkeep)
 skills/      focused sub-skills (story-planning, clip-generation, audio-design, render-qc)
-src/shorts/  config.py story.py prompts.py storyboard.py compose.py qc.py media.py cli.py
+src/shorts/  config.py story.py prompts.py storyboard.py compose.py qc.py media.py sfx.py edl.py cli.py
 tests/       pytest; generates dummy media with ffmpeg
-docs/        pipeline.md, platform-specs.md, playbook.md (stub), references.md
+docs/        playbook.md (method), pipeline.md (schema, commands), platform-specs.md, references.md
 ```
 
 ## Rules

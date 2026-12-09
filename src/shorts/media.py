@@ -117,3 +117,20 @@ def audio_duration(path) -> float:
         return float(proc.stdout.strip())
     except ValueError:
         raise MediaError(f"cannot read duration of {path}")
+
+
+def clip_loudness(path, start: float = 0.0, end: float | None = None) -> float | None:
+    """Integrated loudness (LUFS) of a slice of a file's audio; None if silent or no audio."""
+    import re
+    path = Path(path)
+    cmd = ["ffmpeg", "-nostats", "-hide_banner"]
+    if start:
+        cmd += ["-ss", f"{start:.3f}"]
+    if end is not None:
+        cmd += ["-to", f"{end:.3f}"] if not start else ["-t", f"{end - start:.3f}"]
+    cmd += ["-i", str(path), "-vn", "-af", "ebur128", "-f", "null", "-"]
+    proc = run(cmd, check=False)
+    text = proc.stderr
+    tail = text[text.rfind("Summary:"):] if "Summary:" in text else ""
+    m = re.search(r"I:\s+(-?\d+(?:\.\d+)?)\s+LUFS", tail)
+    return float(m.group(1)) if m else None

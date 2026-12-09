@@ -1,0 +1,16 @@
+# Capit, the sneaky crab (appears in shots n05 to n07).
+id: capit
+name: Capit
+species: small cheeky red crab
+size: smaller than the pufferfish; wide flat body, long eye stalks
+body: glossy red shell with a cream underside, one claw clearly bigger than the other
+face: exactly one face, two round eyes on stalks, a tiny smirk
+markings: two small white dots on the shell
+accessories: none
+personality: opportunist, snatches the pearl and runs sideways
+voice: clicks and clacks
+anchors:
+  - bright red shell with two white dots
+  - one big claw and one small claw, always
+  - walks sideways
+negative: [realistic crab, brown color, extra legs, two faces, different color]

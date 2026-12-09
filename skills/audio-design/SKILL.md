@@ -11,7 +11,12 @@ Layers (all optional):
   `kind`: `sfx | voice | ambience | other`. Use `voice` for wordless character noises.
 - `audio.tracks[]`: same fields, `at` measured from the video start (ambience, voice-over).
 - `audio.music`: one looping bed with `fade_in`, `fade_out`, `volume`, and `ducking` (`under: sfx|all`) so it dips while SFX play.
-- `audio.loudnorm: true` normalises the final mix near -16 LUFS.
+- `audio.ambience`: named loops (`uw`, `beach`, `city`...) that a cut or shot selects with `env:`; keep them about -20 dB so there is never silence.
+- `edit[].sfx[]`: with a hard-cut `edit:` list, SFX go on the cuts (`at` = seconds from the cut start), with `volume_db` (e.g. -4 hit, -14 sparkle).
+- `audio.clip_target_lufs: -20` evens out the clips' own audio; `audio.highpass_hz: 70` (default) removes rumble.
+- `audio.loudnorm: true` two-pass normalises the final mix to -16 LUFS, true peak -1.5 dBTP.
+- `make_video synth --all --out audio/synth` writes original slide whistle, whoosh, boing, sparkle, pop, bonk (CC0, seeded).
 
 Rules: only use files you made, generated, or that are CC0/commercially licensed. Fill `license` and `source` for every file
 (`make_video licenses <story>` prints the table; render writes `<out>.credits.md`). Place SFX on the visual hit (the frame of the bonk), not at shot start.
+Avoid NC/ND licenses, Content-ID-registered tracks and the YouTube Audio Library for X/TikTok. See `docs/playbook.md` section 7-8 and `examples/shark-puffer/sources.md`.

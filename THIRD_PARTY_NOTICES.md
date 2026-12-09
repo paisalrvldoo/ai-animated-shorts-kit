@@ -7,6 +7,7 @@ validators and CLI are original. The following MIT/Apache-2.0 projects inspired 
 - **agent-video-toolkit** (https://github.com/digitalsamba/agent-video-toolkit), MIT, (c) 2024 Digital Samba. Idea: chaining clips from the previous clip's last frame; adding music with fades and a limiter; contact sheets and pre-render QC.
 - **LocalMiniDrama** (https://github.com/xuanyustudio/LocalMiniDrama), MIT, (c) 2026 xuanyustudio. Concept: character "identity anchors" repeated in every prompt.
 - **video-shotcraft** (https://github.com/Vincentwei1021/video-shotcraft), Apache-2.0. Idea: license-aware sound-effect sourcing (CC0 by default).
+- **wind-comic** (https://github.com/chrischen667788/wind-comic), MIT. Idea only: a canonical "style bible" frame used as the style reference for all shots (mentioned in the playbook).
 - **MoviePy** (https://github.com/Zulko/moviepy), MIT. Evaluated; not used.
 
 Runtime dependencies: PyYAML (MIT), pytest for tests (MIT), and the system ffmpeg (LGPL/GPL, not bundled).
