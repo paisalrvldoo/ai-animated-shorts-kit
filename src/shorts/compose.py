@@ -24,8 +24,6 @@ from .story import AudioItem, Segment, Story
 
 SAMPLE_RATE = 48000
 AFORMAT = f"aresample={SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo"
-LOUD_TARGET = -16.0
-LOUD_TP = -1.5
 CUT_FADE_IN, CUT_FADE_OUT = 0.01, 0.015   # de-click fades on hard cuts
 
 
@@ -279,7 +277,7 @@ def build_filter_graph(story: Story, infos: list[MediaInfo], durations: list[flo
     if story.highpass_hz and story.highpass_hz > 0:
         final.append(f"highpass=f={_f(story.highpass_hz)}")
     if story.loudnorm:
-        ln = f"loudnorm=I={LOUD_TARGET:g}:TP={LOUD_TP:g}:LRA=11"
+        ln = f"loudnorm=I={story.loudnorm_target_lufs:g}:TP={story.loudnorm_true_peak_db:g}:LRA=11"
         if measure_pass:
             ln += ":print_format=json"
         elif loud_measured:

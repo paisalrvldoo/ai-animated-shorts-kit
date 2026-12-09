@@ -129,7 +129,7 @@ After rendering, `make_video qc out/x.mp4` checks the final file and writes a co
 
 SFX recipe (what makes a cartoon hit feel right)
 - Each effect = **body** (weight) + **attack** (sync) + **tail or pitch slide** (character). Slide whistle up for a rise, down for a fall or deflation; boing for squash and stretch; plop for pops; thud or punch for impact; whoosh for fast moves.
-- Put it on the **contact frame**, never before. Use a small silence before the punchline and give the punchline the clearest sound.
+- Put it on the **contact frame**, never before. Use a small dip in level before the punchline and give the punchline the clearest sound.
 - 4 SFX per 10 s is a good density. The shark-puffer example has 44 cues for 58 s.
 - Reaction shots get a soft sound (bubble, squeak, sparkle), not a heavy one.
 
@@ -140,6 +140,9 @@ Mix and master (all done by `render`)
 - Final: **two-pass loudnorm to -16 LUFS, true peak -1.5 dBTP**, plus a limiter. `audio.loudnorm: true`.
 - QC target: -18 to -14 LUFS integrated, no silence, true peak under -1 dBTP.
 - Reference analysis: one popular animal short measured -18 LUFS, no silent gap, almost all energy above 80 Hz. A generated clip measured -28 LUFS with 6 s of silence and was the one that sounded wrong.
+
+For the long version (cartoon style vs realistic-animal style, animal-voice density, sync with cuts, loudness for X, the verified CC0 source list and
+license caveats) see **[`sound.md`](sound.md)**.
 
 Original sounds without any license question: `make_video synth --all --out audio/synth` writes slide whistle up/down, whoosh, boing, sparkle, pop and bonk
 (procedural synthesis, CC0). Seeded, so the output is repeatable.

@@ -23,7 +23,7 @@ stories/     your stories (gitignored except .gitkeep)
 skills/      focused sub-skills (story-planning, clip-generation, audio-design, render-qc)
 src/shorts/  config.py story.py prompts.py storyboard.py compose.py qc.py media.py sfx.py edl.py cli.py
 tests/       pytest; generates dummy media with ffmpeg
-docs/        playbook.md (method), pipeline.md (schema, commands), platform-specs.md, references.md
+docs/        playbook.md (method), sound.md (sound design), pipeline.md (schema, commands), platform-specs.md, references.md
 ```
 
 ## Rules

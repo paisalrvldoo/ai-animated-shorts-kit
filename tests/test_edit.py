@@ -144,3 +144,24 @@ def test_silence_detection(tmp_path):
                     "-filter_complex", "[0][1][2]concat=n=3:v=0:a=1", str(f)], check=True)
     gaps = find_silences(f)
     assert len(gaps) == 1 and gaps[0][0] == pytest.approx(1.0, abs=0.1) and gaps[0][1] - gaps[0][0] > 1.3
+
+
+def test_loudnorm_targets_are_configurable(project):
+    d, story = edit_story(project)
+    s = parse_story(story, d / "story.yaml")
+    assert s.loudnorm_target_lufs == -16 and s.loudnorm_true_peak_db == -1.5       # defaults unchanged
+    story["audio"]["loudnorm_target_lufs"] = -14
+    story["audio"]["loudnorm_true_peak_db"] = -1
+    s = parse_story(story, d / "story.yaml")
+    assert s.loudnorm_target_lufs == -14 and s.loudnorm_true_peak_db == -1
+    plan = prepare_render(s, d / "out" / "x.mp4")
+    assert "loudnorm=I=-14:TP=-1:" in plan.filter_graph
+
+
+@pytest.mark.parametrize("bad", [{"loudnorm_target_lufs": 3}, {"loudnorm_target_lufs": -50},
+                                 {"loudnorm_true_peak_db": 1}, {"loudnorm_true_peak_db": "loud"}])
+def test_loudnorm_target_validation(project, bad):
+    d, story = edit_story(project)
+    story["audio"].update(bad)
+    with pytest.raises(ConfigError):
+        parse_story(story, d / "story.yaml")

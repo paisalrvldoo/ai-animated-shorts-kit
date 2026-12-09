@@ -103,6 +103,8 @@ class Story:
     loudnorm: bool = False
     highpass_hz: float = 70.0
     clip_target_lufs: Optional[float] = None
+    loudnorm_target_lufs: float = -16.0
+    loudnorm_true_peak_db: float = -1.5
     ambience: dict[str, dict[str, Any]] = field(default_factory=dict)
     segments: list[Segment] = field(default_factory=list)
     edit_mode: bool = False
@@ -402,6 +404,8 @@ def parse_story(data: Any, path: Path, *, check_files: bool = True) -> Story:
     if not isinstance(loudnorm, bool):
         problems.append("audio.loudnorm must be true or false")
     hp = _num(problems, "audio.highpass_hz", audio.get("highpass_hz", 70), 0, 400)
+    lnt = _num(problems, "audio.loudnorm_target_lufs", audio.get("loudnorm_target_lufs", -16.0), -36, -5)
+    ltp = _num(problems, "audio.loudnorm_true_peak_db", audio.get("loudnorm_true_peak_db", -1.5), -9, 0)
     ctl = audio.get("clip_target_lufs")
     if ctl is not None:
         ctl = _num(problems, "audio.clip_target_lufs", ctl, -60, 0)
@@ -431,7 +435,9 @@ def parse_story(data: Any, path: Path, *, check_files: bool = True) -> Story:
         characters=chars, top_text=top_text, shots=shots, transition=transition, output=output,
         layout=layout, platform=platform, music=music, tracks=tracks,
         clip_audio_volume=cav if cav is not None else 1.0, loudnorm=bool(loudnorm),
-        highpass_hz=hp if hp is not None else 70.0, clip_target_lufs=ctl, ambience=ambience,
+        highpass_hz=hp if hp is not None else 70.0, clip_target_lufs=ctl,
+        loudnorm_target_lufs=lnt if lnt is not None else -16.0, loudnorm_true_peak_db=ltp if ltp is not None else -1.5,
+        ambience=ambience,
         segments=segments, edit_mode=edit_raw is not None,
     )
 

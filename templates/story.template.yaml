@@ -34,7 +34,9 @@ characters: [hero]           # files in ./characters/<id>.yaml
 # ---- Audio (optional). EVERY audio file needs `license` and `source`. -----------------------------
 audio:
   clip_audio_volume: 1.0     # volume of the audio that comes inside the generated clips
-  loudnorm: false            # true = two-pass normalise of the final mix: -16 LUFS, -1.5 dBTP (good for quiet generated clips)
+  loudnorm: false            # true = two-pass normalise of the final mix (good for quiet generated clips)
+  # loudnorm_target_lufs: -16  # integrated target; about -14 for X
+  # loudnorm_true_peak_db: -1.5  # true-peak ceiling; keep at or below -1
   # clip_target_lufs: -20    # bring every cut's own audio to this loudness before mixing
   # highpass_hz: 70          # remove rumble under this frequency (default 70; 0 = off)
   # music:                   # one looping music bed with fades; ducks under SFX

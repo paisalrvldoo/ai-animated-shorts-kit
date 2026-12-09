@@ -9,7 +9,7 @@ You (or your AI agent) bring the idea and the video model. The kit gives you the
 | **plan** | one YAML story + character files -> ready-to-paste image and video prompts per shot, with locked character descriptions |
 | **QC clips** | a contact sheet of every generated clip (a frame every 0.5 s, timestamps) to catch faces, limbs, morphing and drift before you edit |
 | **edit** | hard-cut edit list (EDL style: pieces of clips with `in`/`out`), or whole-clip transitions; letterbox or full-frame layout, 1-2 lines of fixed text |
-| **sound** | ambience loops, music bed with ducking, SFX on the hit, original procedural SFX, per-clip loudness, high-pass, two-pass loudnorm (-16 LUFS), license tracking |
+| **sound** | ambience loops, music bed with ducking, SFX on the hit, original procedural SFX, per-clip loudness, high-pass, two-pass loudnorm (default -16 LUFS, settable e.g. -14 for X), license tracking |
 | **check** | codec, size, length vs platform, loudness, silent gaps, contact sheet of the result |
 
 It contains **no finished content, no video-model API code and no keys.** Not tested with every model: it does not call any, so it works with whatever you generate the clips with
@@ -79,6 +79,7 @@ Borrowed ideas are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md
 
 ## Docs
 [`docs/playbook.md`](docs/playbook.md) (prompting, structure, rhythm, QC, sound, licensing) |
+[`docs/sound.md`](docs/sound.md) (sound design in depth, CC0 sources) |
 [`docs/pipeline.md`](docs/pipeline.md) (schema and commands) |
 [`docs/platform-specs.md`](docs/platform-specs.md) |
 [`docs/references.md`](docs/references.md)

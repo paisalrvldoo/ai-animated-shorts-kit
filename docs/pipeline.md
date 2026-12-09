@@ -62,7 +62,9 @@ edit:
 | `clip_audio_volume` | 1.0 | audio that came with the generated clips; 0 mutes it |
 | `clip_target_lufs` | off | measure each cut and gain it to this loudness before mixing (e.g. -20); `gain_db` on a cut is added on top |
 | `highpass_hz` | 70 | high-pass on the final mix; 0 turns it off |
-| `loudnorm` | false | final two-pass loudnorm: -16 LUFS integrated, -1.5 dBTP, then a limiter |
+| `loudnorm` | false | final two-pass loudnorm, then a limiter |
+| `loudnorm_target_lufs` | -16 | integrated target for `loudnorm` (-36 to -5); about -14 for X |
+| `loudnorm_true_peak_db` | -1.5 | true-peak ceiling (-9 to 0); keep at or below -1 |
 | `music` | none | `{file, license, source, volume or volume_db, fade_in, fade_out, ducking{enabled, under: sfx|all, threshold, ratio, attack, release}}` |
 | `ambience` | none | `{name: {file, volume or volume_db, license, source}}`; a cut or shot selects it with `env:`; neighbouring cuts with the same `env` share one continuous loop |
 | `tracks[]` | none | free layers on the global timeline: `{file, at, volume, kind, license, source, fade_in, fade_out}` |

@@ -14,7 +14,10 @@ Layers (all optional):
 - `audio.ambience`: named loops (`uw`, `beach`, `city`...) that a cut or shot selects with `env:`; keep them about -20 dB so there is never silence.
 - `edit[].sfx[]`: with a hard-cut `edit:` list, SFX go on the cuts (`at` = seconds from the cut start), with `volume_db` (e.g. -4 hit, -14 sparkle).
 - `audio.clip_target_lufs: -20` evens out the clips' own audio; `audio.highpass_hz: 70` (default) removes rumble.
-- `audio.loudnorm: true` two-pass normalises the final mix to -16 LUFS, true peak -1.5 dBTP.
+- `audio.loudnorm: true` two-pass normalises the final mix to -16 LUFS, true peak -1.5 dBTP (defaults; change with `audio.loudnorm_target_lufs` and
+  `audio.loudnorm_true_peak_db`, e.g. -14 and -1 for X).
+- Decide the style first: cartoon (boing, slide whistle, squeaks) or realistic animal (roars, grunts, heavy thuds). Realistic style: 8-10 animal voices per minute,
+  impact on every contact, reaction voice right after. Never silent. Details: `docs/sound.md`.
 - `make_video synth --all --out audio/synth` writes original slide whistle, whoosh, boing, sparkle, pop, bonk (CC0, seeded).
 
 Rules: only use files you made, generated, or that are CC0/commercially licensed. Fill `license` and `source` for every file
