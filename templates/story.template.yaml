@@ -1,0 +1,69 @@
+# STORY TEMPLATE - copy to stories/<name>/story.yaml (or run `make_video init <name>`).
+# Paths are relative to this file. Delete what you do not use.
+
+title: "My short"
+style: "<one line visual style: e.g. '3D animated feature film', 'hand-drawn 2D', 'claymation', 'pixel art', 'anime'>"   # REQUIRED
+motion_style: ""             # e.g. "exaggerated squash-and-stretch, fast cuts" (added to every video prompt)
+negative: []                 # global things to avoid, e.g. ["blurry", "extra fingers"]
+
+# ---- Output format -------------------------------------------------------------------------------
+format:
+  platform: x                # x | tiktok | reels | shorts   (see `make_video info`, config/platforms.yaml)
+  mode: letterbox            # letterbox = landscape strip + black bars + top text | fullframe = clip fills the frame
+
+# Top text (letterbox: above the strip; fullframe: near the top on a translucent box). 1-2 lines.
+top_text: ["line one", "line two (optional)"]
+# top_text_preset: malam_santai       # or a preset from config/top_text_presets.yaml (use ONE of the two)
+
+# layout:                    # optional overrides (derived automatically from platform + mode)
+#   canvas: { width: 1080, height: 1920 }
+#   strip:  { aspect: "16:9", y: 656, fit: contain }      # fit: contain | cover
+#   text:   { font: DejaVuSans-Bold, size: 46, color: white, border_width: 0 }
+
+output:
+  # max_seconds: 140         # default comes from the platform
+  crf: 20
+  compact_variant: true      # also write a 720-wide ~2.5 Mbps Main-profile copy (opens everywhere)
+  end_fade: 0                # seconds of fade-to-black at the end
+
+transition: { name: fade, duration: 0.6 }     # any ffmpeg xfade name; see docs/pipeline.md
+
+characters: [hero]           # files in ./characters/<id>.yaml
+
+# ---- Audio (optional). EVERY audio file needs `license` and `source`. -----------------------------
+audio:
+  clip_audio_volume: 1.0     # volume of the audio that comes inside the generated clips
+  loudnorm: false            # true = normalise the final mix to about -16 LUFS (good for quiet generated clips)
+  # music:                   # one looping music bed with fades; ducks under SFX
+  #   file: audio/bed.mp3
+  #   license: ""            # CC0 / own work / CC-BY 4.0 (+ attribution) ...
+  #   source: ""             # URL, tool, or "own recording"
+  #   volume: 0.5
+  #   fade_in: 1.0
+  #   fade_out: 1.5
+  #   ducking: { enabled: true, under: sfx, threshold: 0.05, ratio: 6, attack: 20, release: 400 }
+  # tracks:                  # global-timeline layers (ambience, voice-over); `at` = seconds from video start
+  #   - { file: audio/ambience.wav, at: 0, volume: 0.4, kind: ambience, license: "", source: "" }
+
+# ---- Shots -------------------------------------------------------------------------------------
+shots:
+  - id: s01
+    clip: clips/s01.mp4              # file you generate with ANY video model
+    characters: [hero]
+    location: ""
+    visual: "what happens, in one or two sentences"            # REQUIRED
+    camera: ""
+    lighting: ""
+    motion: ""
+    continuity: keyframe             # keyframe | last_frame_of_prev  (see `make_video lastframe`)
+    keyframe: keyframes/s01.png
+    # seconds: 5                     # optional: trim the clip to this length
+    # sfx:                           # layered sound for this shot; `at` = seconds from the shot start
+    #   - { file: audio/boing.wav, at: 1.2, volume: 1.0, kind: sfx, license: "", source: "" }
+    #   - { file: audio/giggle.wav, at: 2.0, volume: 0.9, kind: voice, license: "", source: "" }
+
+  - id: s02
+    clip: clips/s02.mp4
+    characters: [hero]
+    visual: "next beat of the story"
+    continuity: last_frame_of_prev

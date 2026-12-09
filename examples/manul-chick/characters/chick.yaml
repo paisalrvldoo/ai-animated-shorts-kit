@@ -1,0 +1,14 @@
+# Example character (identity anchors). Free-form fields: add any descriptive key you like.
+id: chick
+name: Chick
+species: baby chick, very small
+size: about the size of the manul's paw; tiny round body
+fur: soft bright yellow down feathers, orange beak and feet
+face: big round black glossy eyes, small orange beak, cheerful tilted head
+markings: tuft of down on top of the head
+accessories: tiny hand-knitted red scarf, always worn
+personality: brave, curious, thinks it is much bigger than it is
+anchors:
+  - bright yellow fluffy body with a red knitted scarf in every shot
+  - round-ball silhouette
+negative: [feathers of another color, no scarf, realistic photograph, text, watermark]

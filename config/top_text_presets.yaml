@@ -1,0 +1,26 @@
+# Original Indonesian top-text lines (casual, cozy, "nonton bareng" vibe).
+# Use in a story with:  top_text_preset: malam_santai
+# or pick the lines directly with:  top_text: ["baris 1", "baris 2"]
+# Note: DejaVu fonts do not draw emoji; use a color-emoji-free line or a different font.
+presets:
+  malam_santai:
+    - "selamat malam, nonton bentar yuk"
+  capek_sini:
+    - "yang lagi capek, sini nonton dulu"
+  temen_nonton:
+    - "ada yang mau nonton bareng?"
+    - "tenang, ini ceritanya adem kok"
+  sebelum_tidur:
+    - "sebelum tidur, tarik napas dulu"
+    - "terus nonton yang lucu-lucu ini"
+  hari_berat:
+    - "hari ini berat ya?"
+    - "yuk duduk, lihat yang gemes-gemes"
+  temen_kecil:
+    - "temen kecil, hangatnya gede"
+  pelukan_dulu:
+    - "sini, pinjem pelukan dulu"
+  pelan_pelan:
+    - "pelan-pelan aja, nggak apa-apa"
+  nemenin_istirahat:
+    - "nemenin kamu istirahat sebentar"

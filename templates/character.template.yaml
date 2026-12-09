@@ -1,0 +1,26 @@
+# CHARACTER TEMPLATE - copy to <story>/characters/<id>.yaml (or `make_video init`).
+# Every field except `id` and `species` is optional and free-form: add or remove keys as you like.
+# All visual fields are repeated word-for-word in every prompt so the character stays consistent.
+
+id: hero                     # REQUIRED. Short slug used in story.yaml (characters: [hero]).
+name: Hero                   # Display name used in prompts.
+species: "<what is it? any being or object: cat, robot, dragon, teapot, ...>"   # REQUIRED
+
+# --- Visual identity (any keys; shown in prompts as "key: value") ---------------------------------
+size: ""                     # e.g. "knee-high, round body"
+body: ""                     # build, proportions, silhouette
+fur: ""                      # fur / skin / feathers / material and colors
+face: ""                     # eyes, ears, nose, expression
+markings: ""                 # unique marks that identify the character
+accessories: ""              # clothing / props that must always appear
+# palette: ""                # add any extra key you need
+
+# --- Non-visual notes (NOT put in image prompts) -----------------------------------------------
+personality: ""              # used by you / the agent when writing motion and sound
+voice: ""                    # e.g. "tiny squeaky gibberish, no real words"
+
+# --- Hard consistency rules --------------------------------------------------------------------
+anchors:                     # short, concrete facts to repeat in every shot
+  - ""
+negative:                    # things that must NOT appear for this character
+  - ""

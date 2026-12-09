@@ -1,0 +1,19 @@
+# Platform presets. A story picks one with:  format: { platform: x, mode: letterbox }
+# Limits and recommended specs change - verify them and edit here.
+# Each preset only needs the keys it changes; missing platforms fall back to built-ins.
+platforms:
+  x:
+    canvas: { width: 1080, height: 1920, fps: 24 }
+    max_seconds: 140        # 2:20 for regular accounts
+  tiktok:
+    canvas: { width: 1080, height: 1920, fps: 30 }
+    max_seconds: 180
+  reels:
+    canvas: { width: 1080, height: 1920, fps: 30 }
+    max_seconds: 90
+  shorts:
+    canvas: { width: 1080, height: 1920, fps: 30 }
+    max_seconds: 180
+  # my_custom:
+  #   canvas: { width: 1080, height: 1350, fps: 24 }   # 4:5 feed video
+  #   max_seconds: 60

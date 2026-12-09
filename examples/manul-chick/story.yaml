@@ -1,0 +1,58 @@
+# Text-only example. The clips are NOT in the repo (gitignored): generate your own with any video
+# model using `make_video plan`, save them to clips/c1.mp4..c3.mp4, then run `make_video render`.
+title: "Manul and the little chick (example)"
+style: "Pixar-style 3D animated feature film"
+motion_style: "gentle, cozy motion with soft secondary movement in fur and snow"
+
+format: { platform: x, mode: letterbox }
+top_text_preset: temen_kecil           # or: top_text: ["line 1", "line 2"]
+
+characters: [manul, chick]             # files in ./characters/
+
+transition: { name: fade, duration: 0.6 }
+
+# audio:                               # optional; every file needs license + source
+#   clip_audio_volume: 1.0
+#   music:
+#     file: audio/bed.mp3
+#     license: CC0
+#     source: "own work / URL"
+#     volume: 0.5
+#     fade_in: 1.0
+#     fade_out: 1.5
+#     ducking: { enabled: true, under: sfx }
+
+shots:
+  - id: s01
+    clip: clips/c1.mp4
+    characters: [manul, chick]
+    location: "snowy mountain ledge at sunrise"
+    visual: "The manul sits on the ledge with the chick tucked against its chest; both look at the sunrise while snowflakes drift."
+    camera: "gentle slow push-in, medium close-up at eye level, shallow depth of field"
+    lighting: "warm golden sunrise rim light, soft pink haze over distant peaks"
+    motion: "the chick shivers, the manul quietly pulls it closer"
+    continuity: keyframe
+    keyframe: keyframes/s01.png
+
+  - id: s02
+    clip: clips/c2.mp4
+    characters: [manul, chick]
+    location: "wide snowy slope under a blue sky"
+    visual: "The chick tumbles down the slope; the manul sprints after it, kicking up powder snow."
+    camera: "wide low-angle tracking shot following the manul"
+    lighting: "bright cold daylight, crisp long shadows"
+    motion: "powder snow spraying, the manul leaps and scoops toward the chick"
+    continuity: keyframe
+    keyframe: keyframes/s02.png
+
+  - id: s03
+    clip: clips/c3.mp4
+    characters: [manul, chick]
+    location: "back on the ledge at sunset"
+    visual: "The manul curls around the chick, which sleeps against its paw."
+    camera: "slow pull-back to a wide shot of the peaks"
+    lighting: "warm sunset glow, faint snow sparkle"
+    motion: "the manul blinks slowly; the chick breathes softly"
+    continuity: last_frame_of_prev
+    # sfx:                              # per-shot layered audio; `at` = seconds from this shot's start
+    #   - { file: audio/sparkle.wav, at: 0.8, volume: 0.8, kind: sfx, license: CC0, source: "own" }

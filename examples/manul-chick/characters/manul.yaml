@@ -1,0 +1,17 @@
+# Example character (identity anchors). Free-form fields: add any descriptive key you like.
+# Character bible ("identity anchors"). Every prompt for this character repeats
+# these fields word for word, so the look stays the same between shots.
+id: manul
+name: Manul
+species: Pallas's cat, adult, chunky and fluffy
+size: about 5x bigger than the chick; round, heavy body, short legs, wide flat face
+fur: dense long grey-brown fur with silver-white tips, faint dark vertical stripes on the cheeks and forehead
+face: small rounded ears set low and wide, amber-yellow eyes, tiny pink-brown nose, grumpy-but-soft expression
+markings: black-ringed bushy tail, dark stripes on forehead
+accessories: none
+personality: gruff on the outside, protective and gentle with small friends
+anchors:
+  - same thick fur density and grey-brown palette in every shot
+  - amber-yellow eyes with a slightly worried brow
+  - round plush body proportions, never slim
+negative: [slim body, realistic photograph, extra limbs, text, watermark, different fur color]
